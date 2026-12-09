@@ -20,15 +20,22 @@ Exploration is in `step1_explore.ipynb`:
 - The 200 x 200 user-item matrix has 7,500 of 40,000 entries filled: **81.2% sparse**.
 - Every user and item in the test file also appears in training (no cold-start cases).
 
-Preprocessing: _TBD_.
+Preprocessing (`helpers.py`, walkthrough in `step2_validation.ipynb`):
+- `ID` is dropped; `user_id` and `item_id` are treated as labels (never scaled or one-hot encoded); ratings are floats.
+- Models build the user x item matrix from their training ratings, leaving unrated boxes as missing (NaN), never 0.
+- Any per-user or per-item centering is computed inside each model from training ratings only.
 
 ### 2. Validation strategy
-_TBD_. Primary metric: RMSE. Validation ratings are never used to build the training user-item matrix.
+5-fold cross-validation over the 7,500 training ratings (`KFold`, shuffled, `random_state=42`): each fold trains on 6,000 ratings and is scored on the 1,500 held-out ratings, and every model uses the same folds. Ratings (not users) are split, matching the test set, where every user and item already appears in training; no validation fold contains an unseen user or item.
+
+Metric: RMSE, reported as train RMSE and validation RMSE (mean ± std over the 5 folds). Predictions are clipped to [1, 5].
+
+No leakage: each fold's model is fit only on that fold's training ratings, and a check on every fold confirms no validation rating appears in the training user-item matrix.
 
 ### 3. Models evaluated
-| Model | Train RMSE | Validation RMSE | Notes |
+| Model | Train RMSE | Validation RMSE (5-fold mean ± std) | Notes |
 |---|---|---|---|
-| Mean-based baseline | | | |
+| Mean-based baseline | 0.9987 | 0.9985 ± 0.0311 | Predicts the training mean rating |
 | User-based CF (KNN) | | | |
 | Item-based CF (KNN) | | | |
 | Matrix Factorization | | | |

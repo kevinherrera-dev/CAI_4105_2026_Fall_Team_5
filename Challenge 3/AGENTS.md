@@ -69,10 +69,33 @@ Tell the team in the group chat; someone reviews and merges. After the merge: `g
 - Empty boxes in the user-item matrix stay **missing (NaN)**, never 0: an unrated item is not a disliked item.
 - Clip predictions to [1, 5] before scoring and before writing `predictions.csv`.
 
-## Shared setup
-_TBD in Step 2 (Daniel Ibarra)._ This section will say which library and validation split everyone uses
-(e.g. 5-fold CV on the training ratings) and how to call the shared evaluate helper. Don't start Step 3 numbers
-until this is merged, or your results won't be comparable.
+## Shared setup: `helpers.py` (everyone imports it, never copy-paste it)
+No recommender library: models are written with pandas/NumPy, so nothing extra to install (`pip install -r requirements.txt`).
+Walkthrough with explanations: `step2_validation.ipynb`. Work in your own notebook **inside the `Challenge 3/` folder**:
+```python
+from helpers import load_data, build_matrix, evaluate, results_table, MeanBaseline
+
+class ItemKNN:
+    def __init__(self, k=20):
+        self.k = k
+    def fit(self, ratings):              # DataFrame user_id, item_id, rating: TRAINING FOLD ONLY
+        self.matrix_ = build_matrix(ratings)   # users x items, blanks = NaN
+        ...
+        return self
+    def predict(self, pairs):            # DataFrame user_id, item_id
+        ...                              # one rating per row; NaN where you can't predict
+        return predictions
+
+rows = [evaluate("Mean baseline", MeanBaseline()),
+        evaluate("Item KNN k=20", ItemKNN(k=20))]
+results_table(rows)                      # Train RMSE, CV RMSE, CV std, Fallbacks, Time, Gap
+```
+- `CV` = `KFold(5, shuffle=True, random_state=42)` over the 7,500 ratings (6,000 train / 1,500 validation per fold). Every validation user and item has ratings in its training fold.
+- `evaluate()` deep-copies the model each fold, calls `fit()` on the training fold only, runs `check_no_leakage()`, clips predictions to [1, 5], and replaces NaN predictions with the training-fold mean (counted in **Fallbacks**; keep it near 0).
+- Learn everything (matrix, means, centering, similarities, factors) inside `fit()`. Never call `load_data()` inside a model.
+- Tuning (Step 4): loop over settings and call `evaluate()` for each, e.g. `[evaluate(f"k={k}", ItemKNN(k=k)) for k in (5, 10, 20, 40)]`.
+- `load_test()` returns `(pairs, ids)`: Step 6 only.
+- If you think `helpers.py` needs a change, tell the team first: changing it changes everyone's results.
 
 ## Course materials
 Module 12 (Recommender Systems) covers this challenge: user-based and item-based KNN, similarity measures
@@ -83,14 +106,14 @@ Mark items `[x]` when done and add `(name)`. Claim an item by putting your name 
 
 **Step 1: Explore and prepare the data** (Daniel Ibarra)
 - [x] EDA: rating distribution, user activity, item activity, user-item matrix sparsity, cold-start check (Daniel Ibarra): `step1_explore.ipynb`
-- [ ] Preprocessing for the models (load ratings into the format the chosen library needs, ratings scale 1-5)
+- [x] Preprocessing for the models (Daniel Ibarra): `load_data()` (ID dropped, IDs as labels, rating float) + `build_matrix()` (NaN blanks) in `helpers.py`; centering left to each model's `fit()`
 
 **Step 2: Validation strategy** (Daniel Ibarra)
-- [ ] Shared validation split/folds + RMSE helper (train RMSE and validation RMSE) so everyone's numbers are comparable
-- [ ] Confirm the training user-item matrix is built from training-fold ratings only (no leakage)
+- [x] Shared validation split/folds + RMSE helper (train RMSE and validation RMSE) so everyone's numbers are comparable (Daniel Ibarra): `CV` + `evaluate()` + `results_table()` in `helpers.py`
+- [x] Confirm the training user-item matrix is built from training-fold ratings only (no leakage) (Daniel Ibarra): `check_no_leakage()` runs on every fold; passes on all 5 and catches a deliberate leak (`step2_validation.ipynb`)
 
 **Step 3: Four required models**
-- [ ] Mean-based baseline (global mean; optionally user/item bias baseline) (____)
+- [x] Mean-based baseline (global mean) (Daniel Ibarra): `MeanBaseline` in `helpers.py`; optionally add a user/item bias baseline (____)
 - [ ] User-based CF (KNN) (____)
 - [ ] Item-based CF (KNN) (____)
 - [ ] Matrix Factorization (e.g. SVD) (____)
@@ -114,7 +137,7 @@ Mark items `[x]` when done and add `(name)`. Claim an item by putting your name 
 Put your name on a row before you start.
 | Person | Task | Notebook | Status |
 |---|---|---|---|
-| Daniel Ibarra | Steps 1-2: EDA, preprocessing, validation, shared helper | `step1_explore.ipynb` (+ shared helper) | EDA done; preprocessing + validation next |
+| Daniel Ibarra | Steps 1-2: EDA, preprocessing, validation, shared helper | `step1_explore.ipynb`, `step2_validation.ipynb` + `helpers.py` | done |
 | ____ | Steps 3-4: Baseline + User-based and Item-based KNN + tuning | `step3_knn.ipynb` | |
 | ____ | Steps 3-4: Matrix Factorization + tuning | `step3_mf.ipynb` | |
 | ____ | Steps 5-6: model selection, final notebook, predictions, README, requirements | `challenge3.ipynb` | |
@@ -122,18 +145,23 @@ Put your name on a row before you start.
 ## Results (validation RMSE, lower is better)
 | Model | Train RMSE | Validation RMSE (mean ± std) | Notes |
 |---|---|---|---|
-| Mean-based baseline | | | |
+| Mean-based baseline | 0.9987 | 0.9985 ± 0.0311 | predicts the training-fold mean; underfits, no overfitting (Daniel) |
 | User-based CF (KNN) | | | |
 | Item-based CF (KNN) | | | |
 | Matrix Factorization | | | |
 
 ## Decisions log (newest at top)
 Format: `- YYYY-MM-DD (Name): decision and why`
+- 2026-12-09 (Daniel Ibarra): Validation = 5-fold `KFold(shuffle=True, random_state=42)` over individual ratings (not users), because the test asks about known users/items; 0 unseen users/items in any validation fold. Leakage check on every fold. Mean baseline: CV RMSE 0.9985 ± 0.0311 (train 0.9987), the score to beat.
+- 2026-12-09 (Daniel Ibarra): No recommender library (Surprise needs a C compiler and often fails on Windows/new Python); shared code is pandas/NumPy/scikit-learn only. Models follow a `fit(ratings)` / `predict(pairs)` interface so `evaluate()` controls what each model sees.
 - 2026-12-09 (Daniel Ibarra): EDA done (`step1_explore.ipynb`). 7,500 ratings, no missing values, no duplicate (user, item) pairs. Ratings lean positive: 4 = 39.2%, 5 = 32.0%, 1 = 2.5%; mean 3.92 (the baseline to beat). Users gave 13-80 ratings (median 34); items received 23-67 (median 35). User average ratings range 2.38-4.88, so user/item bias terms (or mean-centering) should help. Matrix is 200 x 200 = 40,000 boxes with 7,500 filled: 81.2% sparse. Every test user and item appears in train (no cold start).
 
 ## Repo layout (Challenge 3 folder)
 - `INSTRUCTIONS.md`: full assignment text from Canvas
 - `data/`: the CSVs
 - `step1_explore.ipynb`: Step 1 EDA (Daniel)
+- `helpers.py`: shared loading, matrix, 5-fold CV, leakage check, `evaluate()`, `MeanBaseline` (Daniel)
+- `step2_validation.ipynb`: Steps 1-2 preprocessing + validation walkthrough (Daniel)
+- `requirements.txt`: pinned packages
 - `AGENTS.md`, `CLAUDE.md` (points AI tools to AGENTS.md), `AI_USE_LOG.md`, `README.md`
 - Final deliverables (to come): `challenge3.ipynb`, `predictions.csv`, `requirements.txt`, any helper `.py` the notebook imports

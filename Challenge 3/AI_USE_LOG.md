@@ -28,3 +28,4 @@ This file is how our team documents it.
 ## Log
 - 2026-12-09 | Daniel Ibarra | Claude Code | Explained the Step 1 task (rating distribution, user/item activity, sparsity, recommender preprocessing); wrote and ran `step1_explore.ipynb` (data checks, rating distribution, user and item activity, user average ratings, user-item matrix sparsity, cold-start check, summary).
 - 2026-12-09 | Daniel Ibarra | Claude Code | Set up the Challenge 3 team files: CLAUDE.md, AGENTS.md, AI_USE_LOG.md, INSTRUCTIONS.md (assignment text) and the README skeleton.
+- 2026-12-09 | Daniel Ibarra | Claude Code | Wrote `helpers.py` (data loading, user-item matrix, 5-fold CV, leakage check, `evaluate()` with train/CV RMSE, results table, mean baseline), `step2_validation.ipynb` (Steps 1-2 walkthrough) and `requirements.txt`; ran the notebook; explained preprocessing, cross-validation, leakage and RMSE; updated AGENTS.md and README.md.
