@@ -1,4 +1,5 @@
-> **Working on Challenge 2?** Stop here and read [`Challenge 2/AGENTS.md`](Challenge%202/AGENTS.md) instead. This file is Challenge 1 only (finished).
+> **Working on Challenge 3?** Stop here and read [`Challenge 3/AGENTS.md`](Challenge%203/AGENTS.md) instead.
+> **Working on Challenge 2?** Read [`Challenge 2/AGENTS.md`](Challenge%202/AGENTS.md) instead. This file is Challenge 1 only (finished).
 
 # Team Context: Challenge 1 (Predict Apartment Rent)
 
