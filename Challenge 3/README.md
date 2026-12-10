@@ -36,12 +36,27 @@ No leakage: each fold's model is fit only on that fold's training ratings, and a
 | Model | Train RMSE | Validation RMSE (5-fold mean ± std) | Notes |
 |---|---|---|---|
 | Mean-based baseline | 0.9987 | 0.9985 ± 0.0311 | Predicts the training mean rating |
-| User-based CF (KNN) | | | |
-| Item-based CF (KNN) | | | |
+| Bias baseline (extra) | 0.8562 | 0.8982 ± 0.0233 | Global mean + user bias + item bias |
+| User-based CF (KNN) | 0.8662 | 0.9488 ± 0.0283 | Cosine similarity, k=20, weighted average of neighbors' ratings |
+| Item-based CF (KNN) | 0.8508 | 0.9601 ± 0.0224 | Cosine similarity, k=20, weighted average of neighbors' ratings |
 | Matrix Factorization | | | |
 
+KNN models are in `knn.py` (pandas/NumPy, no recommender library), explained and evaluated in `step3_knn.ipynb`.
+
 ### 4. Improvements (hyperparameter tuning)
-_TBD_.
+**KNN** (`step3_knn.ipynb`), tuned one setting at a time with the shared 5-fold CV:
+- **Centering** (none / user mean / user+item baseline): the biggest gain. Neighbors adjust the user's baseline instead of averaging raw stars, which removes harsh vs generous raters. Item KNN at k=20: 0.9601 → 0.9032.
+- **Similarity** (cosine, Pearson, MSD) **and k** (10-80): MSD with k=40 is best for both kinds. Small k and Pearson overfit (train/CV gap of 0.21-0.38 at k=10); results flatten after k=40 because each item has only 23-67 raters.
+- **Shrinkage** (down-weights similarities based on few shared ratings): small extra gain for item KNN (0.8967 → 0.8939).
+
+| Tuned model | Train RMSE | Validation RMSE | Settings |
+|---|---|---|---|
+| User-based CF (KNN), tuned | 0.8008 | 0.8981 ± 0.0229 | MSD, k=40, baseline centering, shrinkage=10 |
+| Item-based CF (KNN), tuned | 0.7831 | 0.8939 ± 0.0193 | MSD, k=40, baseline centering, shrinkage=25 |
+
+Most of the improvement comes from user and item biases: the bias baseline alone scores 0.8982, and the neighbors add about 0.004 for item KNN (less than the fold-to-fold std).
+
+Matrix factorization tuning: _TBD_.
 
 ### 5. Final model
 _TBD_: which model, why (validation performance, over/underfitting, complexity, compute, interpretability), and its final validation RMSE.

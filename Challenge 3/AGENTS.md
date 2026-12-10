@@ -113,14 +113,14 @@ Mark items `[x]` when done and add `(name)`. Claim an item by putting your name 
 - [x] Confirm the training user-item matrix is built from training-fold ratings only (no leakage) (Daniel Ibarra): `check_no_leakage()` runs on every fold; passes on all 5 and catches a deliberate leak (`step2_validation.ipynb`)
 
 **Step 3: Four required models**
-- [x] Mean-based baseline (global mean) (Daniel Ibarra): `MeanBaseline` in `helpers.py`; optionally add a user/item bias baseline (____)
-- [ ] User-based CF (KNN) (____)
-- [ ] Item-based CF (KNN) (____)
+- [x] Mean-based baseline (global mean) (Daniel Ibarra): `MeanBaseline` in `helpers.py`; optionally add a user/item bias baseline (Kevin Herrera): `BiasBaseline` in `knn.py`
+- [x] User-based CF (KNN) (Kevin Herrera): `KNNRecommender(kind="user")` in `knn.py`, `step3_knn.ipynb`
+- [x] Item-based CF (KNN) (Kevin Herrera): `KNNRecommender(kind="item")` in `knn.py`, `step3_knn.ipynb`
 - [ ] Matrix Factorization (e.g. SVD) (____)
 - [ ] Comparison table filled in (Results section)
 
 **Step 4: Improve**
-- [ ] Tune KNN models: number of neighbors (k), similarity measure (cosine, Pearson, MSD), user vs item based (____)
+- [x] Tune KNN models: number of neighbors (k), similarity measure (cosine, Pearson, MSD), user vs item based (Kevin Herrera): also centering (none/mean/baseline) and shrinkage; `step3_knn.ipynb`
 - [ ] Tune Matrix Factorization: number of latent factors, epochs, learning rate, regularization (____)
 
 **Step 5: Pick the final model**
@@ -138,7 +138,7 @@ Put your name on a row before you start.
 | Person | Task | Notebook | Status |
 |---|---|---|---|
 | Daniel Ibarra | Steps 1-2: EDA, preprocessing, validation, shared helper | `step1_explore.ipynb`, `step2_validation.ipynb` + `helpers.py` | done |
-| ____ | Steps 3-4: Baseline + User-based and Item-based KNN + tuning | `step3_knn.ipynb` | |
+| Kevin Herrera | Steps 3-4: Baseline + User-based and Item-based KNN + tuning | `step3_knn.ipynb` + `knn.py` | done |
 | ____ | Steps 3-4: Matrix Factorization + tuning | `step3_mf.ipynb` | |
 | ____ | Steps 5-6: model selection, final notebook, predictions, README, requirements | `challenge3.ipynb` | |
 
@@ -146,12 +146,16 @@ Put your name on a row before you start.
 | Model | Train RMSE | Validation RMSE (mean ± std) | Notes |
 |---|---|---|---|
 | Mean-based baseline | 0.9987 | 0.9985 ± 0.0311 | predicts the training-fold mean; underfits, no overfitting (Daniel) |
-| User-based CF (KNN) | | | |
-| Item-based CF (KNN) | | | |
+| Bias baseline (extra) | 0.8562 | 0.8982 ± 0.0233 | global mean + user bias + item bias (reg=10); the real bar to beat (Kevin) |
+| User-based CF (KNN) | 0.8662 | 0.9488 ± 0.0283 | Step 3 settings: cosine, k=20, no centering (Kevin) |
+| Item-based CF (KNN) | 0.8508 | 0.9601 ± 0.0224 | Step 3 settings: cosine, k=20, no centering (Kevin) |
+| User-based CF (KNN), tuned | 0.8008 | 0.8981 ± 0.0229 | msd, k=40, baseline centering, shrinkage=10 (Kevin) |
+| **Item-based CF (KNN), tuned** | 0.7831 | **0.8939 ± 0.0193** | msd, k=40, baseline centering, shrinkage=25; best KNN (Kevin) |
 | Matrix Factorization | | | |
 
 ## Decisions log (newest at top)
 Format: `- YYYY-MM-DD (Name): decision and why`
+- 2026-12-09 (Kevin Herrera): KNN done (`knn.py`, `step3_knn.ipynb`). Centering is the biggest gain (item KNN 0.9601 → 0.9032 with baseline centering at k=20). Grid over cosine/pearson/msd × k=10-80: msd k=40 best for both kinds; k=10 and Pearson overfit (train/CV gap 0.21-0.38); curves flatten after k=40 because items only have 23-67 raters. Shrinkage helps item KNN a little (0.8967 → 0.8939). Caveat: the bias baseline alone gets 0.8982, so neighbors add only ~0.004 on top of user/item biases, which is smaller than the fold std (~0.02). Matrix factorization should be compared against 0.8982 as well as 0.8939.
 - 2026-12-09 (Daniel Ibarra): Validation = 5-fold `KFold(shuffle=True, random_state=42)` over individual ratings (not users), because the test asks about known users/items; 0 unseen users/items in any validation fold. Leakage check on every fold. Mean baseline: CV RMSE 0.9985 ± 0.0311 (train 0.9987), the score to beat.
 - 2026-12-09 (Daniel Ibarra): No recommender library (Surprise needs a C compiler and often fails on Windows/new Python); shared code is pandas/NumPy/scikit-learn only. Models follow a `fit(ratings)` / `predict(pairs)` interface so `evaluate()` controls what each model sees.
 - 2026-12-09 (Daniel Ibarra): EDA done (`step1_explore.ipynb`). 7,500 ratings, no missing values, no duplicate (user, item) pairs. Ratings lean positive: 4 = 39.2%, 5 = 32.0%, 1 = 2.5%; mean 3.92 (the baseline to beat). Users gave 13-80 ratings (median 34); items received 23-67 (median 35). User average ratings range 2.38-4.88, so user/item bias terms (or mean-centering) should help. Matrix is 200 x 200 = 40,000 boxes with 7,500 filled: 81.2% sparse. Every test user and item appears in train (no cold start).
@@ -163,5 +167,7 @@ Format: `- YYYY-MM-DD (Name): decision and why`
 - `helpers.py`: shared loading, matrix, 5-fold CV, leakage check, `evaluate()`, `MeanBaseline` (Daniel)
 - `step2_validation.ipynb`: Steps 1-2 preprocessing + validation walkthrough (Daniel)
 - `requirements.txt`: pinned packages
+- `knn.py`: `KNNRecommender` (user/item KNN) and `BiasBaseline` (Kevin)
+- `step3_knn.ipynb`: Steps 3-4 for KNN: required models, tuning, summary (Kevin)
 - `AGENTS.md`, `CLAUDE.md` (points AI tools to AGENTS.md), `AI_USE_LOG.md`, `README.md`
 - Final deliverables (to come): `challenge3.ipynb`, `predictions.csv`, `requirements.txt`, any helper `.py` the notebook imports
