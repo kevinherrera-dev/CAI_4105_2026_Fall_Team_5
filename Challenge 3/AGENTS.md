@@ -140,7 +140,7 @@ Put your name on a row before you start.
 | Daniel Ibarra | Steps 1-2: EDA, preprocessing, validation, shared helper | `step1_explore.ipynb`, `step2_validation.ipynb` + `helpers.py` | done |
 | ____ | Steps 3-4: Baseline + User-based and Item-based KNN + tuning | `step3_knn.ipynb` | |
 | ____ | Steps 3-4: Matrix Factorization + tuning | `step3_mf.ipynb` | |
-| ____ | Steps 5-6: model selection, final notebook, predictions, README, requirements | `challenge3.ipynb` | |
+| jiayang li | Steps 5-6: model selection, final notebook, predictions, README, requirements | `challenge3.ipynb` | |
 
 ## Results (validation RMSE, lower is better)
 | Model | Train RMSE | Validation RMSE (mean ± std) | Notes |
