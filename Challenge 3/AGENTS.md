@@ -124,7 +124,7 @@ Mark items `[x]` when done and add `(name)`. Claim an item by putting your name 
 - [ ] Tune Matrix Factorization: number of latent factors, epochs, learning rate, regularization (____)
 
 **Step 5: Pick the final model**
-- [ ] Compare train vs validation RMSE for the tuned candidates; write the justification (validation performance, over/underfitting, complexity, compute, interpretability) (____)
+- [x] Compare train vs validation RMSE for the tuned candidates; write the justification (validation performance, over/underfitting, complexity, compute, interpretability) (Joaquin De La Barrera): `step5_select.ipynb`, with per-fold comparison, compute and interpretability; **re-run it after adding the tuned MF model to `CANDIDATES`** (one line)
 
 **Step 6: Predictions + submission**
 - [ ] Refit the final model on all of `challenge3_train.csv`, predict test, save `predictions.csv` (2,500 rows, `ID,rating`, 1-5, not rounded) and check it (____)
@@ -140,7 +140,8 @@ Put your name on a row before you start.
 | Daniel Ibarra | Steps 1-2: EDA, preprocessing, validation, shared helper | `step1_explore.ipynb`, `step2_validation.ipynb` + `helpers.py` | done |
 | Kevin Herrera | Steps 3-4: Baseline + User-based and Item-based KNN + tuning | `step3_knn.ipynb` + `knn.py` | done |
 | ____ | Steps 3-4: Matrix Factorization + tuning | `step3_mf.ipynb` | |
-| ____ | Steps 5-6: model selection, final notebook, predictions, README, requirements | `challenge3.ipynb` | |
+| Joaquin De La Barrera | Step 5: model selection (MF still to be added) | `step5_select.ipynb` | done for current candidates |
+| ____ | Step 6: final notebook, predictions, README, requirements | `challenge3.ipynb` | |
 
 ## Results (validation RMSE, lower is better)
 | Model | Train RMSE | Validation RMSE (mean ± std) | Notes |
@@ -155,6 +156,7 @@ Put your name on a row before you start.
 
 ## Decisions log (newest at top)
 Format: `- YYYY-MM-DD (Name): decision and why`
+- 2026-12-10 (Joaquin De La Barrera): Step 5 (`step5_select.ipynb`). Rule: lowest mean CV RMSE (our estimate of the competition score), checked fold by fold against the bias baseline; keep the bias baseline only if the winner loses on 3+ of 5 folds. Current pick: **tuned item KNN** (msd, k=40, baseline centering, shrinkage=25): CV 0.8939 ± 0.0193, train 0.7831, gap 0.1108. It beats the bias baseline by 0.0043 on average and on 3/5 folds (loses fold 3 by 0.0035), so the edge is small; tuned user KNN only ties the bias baseline. All candidates fit+predict in <0.2 s. Provisional until the tuned MF model is added to `CANDIDATES` and the notebook re-run.
 - 2026-12-09 (Kevin Herrera): KNN done (`knn.py`, `step3_knn.ipynb`). Centering is the biggest gain (item KNN 0.9601 → 0.9032 with baseline centering at k=20). Grid over cosine/pearson/msd × k=10-80: msd k=40 best for both kinds; k=10 and Pearson overfit (train/CV gap 0.21-0.38); curves flatten after k=40 because items only have 23-67 raters. Shrinkage helps item KNN a little (0.8967 → 0.8939). Caveat: the bias baseline alone gets 0.8982, so neighbors add only ~0.004 on top of user/item biases, which is smaller than the fold std (~0.02). Matrix factorization should be compared against 0.8982 as well as 0.8939.
 - 2026-12-09 (Daniel Ibarra): Validation = 5-fold `KFold(shuffle=True, random_state=42)` over individual ratings (not users), because the test asks about known users/items; 0 unseen users/items in any validation fold. Leakage check on every fold. Mean baseline: CV RMSE 0.9985 ± 0.0311 (train 0.9987), the score to beat.
 - 2026-12-09 (Daniel Ibarra): No recommender library (Surprise needs a C compiler and often fails on Windows/new Python); shared code is pandas/NumPy/scikit-learn only. Models follow a `fit(ratings)` / `predict(pairs)` interface so `evaluate()` controls what each model sees.
@@ -166,6 +168,8 @@ Format: `- YYYY-MM-DD (Name): decision and why`
 - `step1_explore.ipynb`: Step 1 EDA (Daniel)
 - `helpers.py`: shared loading, matrix, 5-fold CV, leakage check, `evaluate()`, `MeanBaseline` (Daniel)
 - `step2_validation.ipynb`: Steps 1-2 preprocessing + validation walkthrough (Daniel)
+- `knn.py`, `step3_knn.ipynb`: Steps 3-4 KNN models and tuning (Kevin)
+- `step5_select.ipynb`: Step 5 model selection (Joaquin)
 - `requirements.txt`: pinned packages
 - `knn.py`: `KNNRecommender` (user/item KNN) and `BiasBaseline` (Kevin)
 - `step3_knn.ipynb`: Steps 3-4 for KNN: required models, tuning, summary (Kevin)

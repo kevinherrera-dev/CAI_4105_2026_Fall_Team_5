@@ -59,7 +59,22 @@ Most of the improvement comes from user and item biases: the bias baseline alone
 Matrix factorization tuning: _TBD_.
 
 ### 5. Final model
-_TBD_: which model, why (validation performance, over/underfitting, complexity, compute, interpretability), and its final validation RMSE.
+Comparison in `step5_select.ipynb` (train vs CV RMSE, per-fold comparison, compute, interpretability). **Provisional: matrix factorization is not added yet.**
+
+Rule: lowest mean CV RMSE, checked fold by fold against the bias baseline (the simpler model is kept if the winner loses on 3+ of 5 folds).
+
+| Candidate | Train RMSE | Validation RMSE | Gap | Folds better than bias baseline |
+|---|---|---|---|---|
+| **Item-based CF (KNN), tuned** | 0.7831 | **0.8939 ± 0.0193** | 0.1108 | 3/5 |
+| User-based CF (KNN), tuned | 0.8008 | 0.8981 ± 0.0229 | 0.0973 | 4/5 |
+| Bias baseline | 0.8562 | 0.8982 ± 0.0233 | 0.0419 | n/a |
+| Mean baseline | 0.9987 | 0.9985 ± 0.0311 | -0.0003 | 0/5 |
+
+Current choice: **tuned item-based KNN** (MSD similarity, k=40, baseline centering, shrinkage=25).
+- Validation: lowest CV RMSE, 0.0043 better than the bias baseline on average (wins folds 1, 2 and 5, loses fold 3 by 0.0035, ties fold 4). A small edge, smaller than the fold std.
+- Over/underfitting: moderate gap (0.11); smaller k and Pearson similarity overfit more (Step 4). The mean baseline underfits.
+- Complexity and compute: user/item biases plus a 200 x 200 item similarity matrix, no training loop; fit + predict on all 7,500 ratings takes under 0.2 s.
+- Interpretability: high; each prediction is the user's expected rating adjusted by how they rated the 40 most similar items.
 
 ### 6. Predictions
 _TBD_: `predictions.csv`, 2,500 rows, columns `ID,rating`, ratings between 1 and 5 (not rounded).
