@@ -47,7 +47,29 @@ _TBD_.
 _TBD_: which model, why (validation performance, over/underfitting, complexity, compute, interpretability), and its final validation RMSE.
 
 ### 6. Predictions
-_TBD_: `predictions.csv`, 2,500 rows, columns `ID,rating`, ratings between 1 and 5 (not rounded).
+Prediction generation is implemented in `step6_predictions.ipynb`.
+
+The current candidate, tuned item-based KNN, was retrained
+on all 7,500 training ratings to generate predictions for
+the 2,500 test observations.
+
+Submission validation results:
+
+| Check | Result |
+|---|---|
+| Number of predictions | 2,500 |
+| Columns | ID, rating |
+| Unique IDs | 2,500 |
+| Missing values | 0 |
+| Original ID order | Preserved |
+| Minimum predicted rating | 2.2448 |
+| Maximum predicted rating | 5.0000 |
+
+Predictions are clipped to [1, 5] without rounding.
+
+The prediction workflow has been tested successfully.
+The final predictions will be regenerated if the selected
+model changes after matrix factorization is evaluated.
 
 ## Use of AI
 AI tools were used and are documented in [`AI_USE_LOG.md`](AI_USE_LOG.md).
