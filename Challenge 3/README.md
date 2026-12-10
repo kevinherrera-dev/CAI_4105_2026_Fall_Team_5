@@ -49,7 +49,7 @@ _TBD_: which model, why (validation performance, over/underfitting, complexity, 
 ### 6. Predictions
 Prediction generation is implemented in `step6_predictions.ipynb`.
 
-The current candidate, tuned item-based KNN, was retrained
+The selected model, tuned item-based KNN, was retrained
 on all 7,500 training ratings to generate predictions for
 the 2,500 test observations.
 
@@ -67,9 +67,8 @@ Submission validation results:
 
 Predictions are clipped to [1, 5] without rounding.
 
-The prediction workflow has been tested successfully.
-The final predictions will be regenerated if the selected
-model changes after matrix factorization is evaluated.
+All submission checks passed, and the predictions
+were saved in `predictions.csv`.
 
 ## Use of AI
 AI tools were used and are documented in [`AI_USE_LOG.md`](AI_USE_LOG.md).
