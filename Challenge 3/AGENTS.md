@@ -127,7 +127,7 @@ Mark items `[x]` when done and add `(name)`. Claim an item by putting your name 
 - [ ] Compare train vs validation RMSE for the tuned candidates; write the justification (validation performance, over/underfitting, complexity, compute, interpretability) (____)
 
 **Step 6: Predictions + submission**
-- [ ] Refit the final model on all of `challenge3_train.csv`, predict test, save `predictions.csv` (2,500 rows, `ID,rating`, 1-5, not rounded) and check it (____)
+- [x] Refit the final model on all of `challenge3_train.csv`, predict test, save `predictions.csv` (2,500 rows, `ID,rating`, 1-5, not rounded) and check it (____)
 - [ ] Final notebook `challenge3.ipynb` runs top to bottom (Restart & Run All) and shows the whole workflow (____)
 - [ ] README.md finished with measured numbers; `requirements.txt` pinned (____)
 - [ ] Everyone has their own commits
@@ -140,7 +140,7 @@ Put your name on a row before you start.
 | Daniel Ibarra | Steps 1-2: EDA, preprocessing, validation, shared helper | `step1_explore.ipynb`, `step2_validation.ipynb` + `helpers.py` | done |
 | ____ | Steps 3-4: Baseline + User-based and Item-based KNN + tuning | `step3_knn.ipynb` | |
 | ____ | Steps 3-4: Matrix Factorization + tuning | `step3_mf.ipynb` | |
-| jiayang li | Steps 5-6: model selection, final notebook, predictions, README, requirements | `challenge3.ipynb` | |
+| jiayang li | Steps 5-6: model selection, final notebook, predictions, README, requirements | `challenge3.ipynb` |Predictions completed |
 
 ## Results (validation RMSE, lower is better)
 | Model | Train RMSE | Validation RMSE (mean ± std) | Notes |
@@ -155,7 +155,7 @@ Format: `- YYYY-MM-DD (Name): decision and why`
 - 2026-12-09 (Daniel Ibarra): Validation = 5-fold `KFold(shuffle=True, random_state=42)` over individual ratings (not users), because the test asks about known users/items; 0 unseen users/items in any validation fold. Leakage check on every fold. Mean baseline: CV RMSE 0.9985 ± 0.0311 (train 0.9987), the score to beat.
 - 2026-12-09 (Daniel Ibarra): No recommender library (Surprise needs a C compiler and often fails on Windows/new Python); shared code is pandas/NumPy/scikit-learn only. Models follow a `fit(ratings)` / `predict(pairs)` interface so `evaluate()` controls what each model sees.
 - 2026-12-09 (Daniel Ibarra): EDA done (`step1_explore.ipynb`). 7,500 ratings, no missing values, no duplicate (user, item) pairs. Ratings lean positive: 4 = 39.2%, 5 = 32.0%, 1 = 2.5%; mean 3.92 (the baseline to beat). Users gave 13-80 ratings (median 34); items received 23-67 (median 35). User average ratings range 2.38-4.88, so user/item bias terms (or mean-centering) should help. Matrix is 200 x 200 = 40,000 boxes with 7,500 filled: 81.2% sparse. Every test user and item appears in train (no cold start).
-
+- 2026-12-10 (Jiayang Li): Retrained the selected tuned item-based KNN model (MSD, k=40, baseline centering, shrinkage=25) on all 7,500 training ratings. Generated 2,500 predictions with no missing values or duplicate IDs. All submission format checks passed.
 ## Repo layout (Challenge 3 folder)
 - `INSTRUCTIONS.md`: full assignment text from Canvas
 - `data/`: the CSVs
