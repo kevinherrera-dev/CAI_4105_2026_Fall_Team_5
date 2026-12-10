@@ -77,7 +77,28 @@ Current choice: **tuned item-based KNN** (MSD similarity, k=40, baseline centeri
 - Interpretability: high; each prediction is the user's expected rating adjusted by how they rated the 40 most similar items.
 
 ### 6. Predictions
-_TBD_: `predictions.csv`, 2,500 rows, columns `ID,rating`, ratings between 1 and 5 (not rounded).
+Prediction generation is implemented in `step6_predictions.ipynb`.
+
+The selected model, tuned item-based KNN, was retrained
+on all 7,500 training ratings to generate predictions for
+the 2,500 test observations.
+
+Submission validation results:
+
+| Check | Result |
+|---|---|
+| Number of predictions | 2,500 |
+| Columns | ID, rating |
+| Unique IDs | 2,500 |
+| Missing values | 0 |
+| Original ID order | Preserved |
+| Minimum predicted rating | 2.2448 |
+| Maximum predicted rating | 5.0000 |
+
+Predictions are clipped to [1, 5] without rounding.
+
+All submission checks passed, and the predictions
+were saved in `predictions.csv`.
 
 ## Use of AI
 AI tools were used and are documented in [`AI_USE_LOG.md`](AI_USE_LOG.md).
