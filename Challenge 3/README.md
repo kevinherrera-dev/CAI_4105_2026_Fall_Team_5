@@ -39,9 +39,10 @@ No leakage: each fold's model is fit only on that fold's training ratings, and a
 | Bias baseline (extra) | 0.8562 | 0.8982 ± 0.0233 | Global mean + user bias + item bias |
 | User-based CF (KNN) | 0.8662 | 0.9488 ± 0.0283 | Cosine similarity, k=20, weighted average of neighbors' ratings |
 | Item-based CF (KNN) | 0.8508 | 0.9601 ± 0.0224 | Cosine similarity, k=20, weighted average of neighbors' ratings |
-| Matrix Factorization | | | |
+| Matrix Factorization | 0.7516 | 0.9003 ± 0.0200 | Biased MF (SVD-style) trained by SGD: 20 factors, 20 epochs, lr=0.01, reg=0.05 |
 
 KNN models are in `knn.py` (pandas/NumPy, no recommender library), explained and evaluated in `step3_knn.ipynb`.
+Matrix factorization is in `mf.py` (NumPy, `random_state=42`), explained and evaluated in `step3_mf.ipynb`. Without the user/item bias terms the same MF scores 0.9905, so the biases carry most of the signal.
 
 ### 4. Improvements (hyperparameter tuning)
 **KNN** (`step3_knn.ipynb`), tuned one setting at a time with the shared 5-fold CV:
@@ -56,30 +57,38 @@ KNN models are in `knn.py` (pandas/NumPy, no recommender library), explained and
 
 Most of the improvement comes from user and item biases: the bias baseline alone scores 0.8982, and the neighbors add about 0.004 for item KNN (less than the fold-to-fold std).
 
-Matrix factorization tuning: _TBD_.
+**Matrix factorization** (`step3_mf.ipynb`):
+- **Factors and regularization** (grid: 5/20/50/100 factors × reg 0.05/0.1/0.2/0.3, 60 epochs, lr=0.01): reg=0.2 is best for every factor count. Weaker reg overfits, reg=0.3 underfits. Once regularized, more factors help a little (5 factors: 0.8952, 100 factors: 0.8910).
+- **Epochs and learning rate** (30/60/120 × lr 0.005/0.01): lr=0.01 with 60 epochs is best (0.8910); 120 epochs lowers train RMSE but not CV RMSE.
+- **200 factors** (0.8903) and a **50/50 blend with item KNN** (0.8903) gain less than 0.001 and were not adopted.
+
+| Tuned model | Train RMSE | Validation RMSE | Settings |
+|---|---|---|---|
+| Matrix Factorization, tuned | 0.6991 | 0.8910 ± 0.0209 | 100 factors, 60 epochs, lr=0.01, reg=0.2 |
 
 ### 5. Final model
-Comparison in `step5_select.ipynb` (train vs CV RMSE, per-fold comparison, compute, interpretability). **Provisional: matrix factorization is not added yet.**
+Comparison in `step5_select.ipynb` (train vs CV RMSE, per-fold comparison, compute, interpretability).
 
 Rule: lowest mean CV RMSE, checked fold by fold against the bias baseline (the simpler model is kept if the winner loses on 3+ of 5 folds).
 
 | Candidate | Train RMSE | Validation RMSE | Gap | Folds better than bias baseline |
 |---|---|---|---|---|
-| **Item-based CF (KNN), tuned** | 0.7831 | **0.8939 ± 0.0193** | 0.1108 | 3/5 |
+| **Matrix Factorization, tuned** | 0.6991 | **0.8910 ± 0.0209** | 0.1919 | 5/5 |
+| Item-based CF (KNN), tuned | 0.7831 | 0.8939 ± 0.0193 | 0.1108 | 3/5 |
 | User-based CF (KNN), tuned | 0.8008 | 0.8981 ± 0.0229 | 0.0973 | 4/5 |
 | Bias baseline | 0.8562 | 0.8982 ± 0.0233 | 0.0419 | n/a |
 | Mean baseline | 0.9987 | 0.9985 ± 0.0311 | -0.0003 | 0/5 |
 
-Current choice: **tuned item-based KNN** (MSD similarity, k=40, baseline centering, shrinkage=25).
-- Validation: lowest CV RMSE, 0.0043 better than the bias baseline on average (wins folds 1, 2 and 5, loses fold 3 by 0.0035, ties fold 4). A small edge, smaller than the fold std.
-- Over/underfitting: moderate gap (0.11); smaller k and Pearson similarity overfit more (Step 4). The mean baseline underfits.
-- Complexity and compute: user/item biases plus a 200 x 200 item similarity matrix, no training loop; fit + predict on all 7,500 ratings takes under 0.2 s.
-- Interpretability: high; each prediction is the user's expected rating adjusted by how they rated the 40 most similar items.
+Final model: **tuned matrix factorization** (100 factors, 60 epochs, lr=0.01, reg=0.2, with user and item biases). **Final validation RMSE: 0.8910 ± 0.0209.**
+- Validation: lowest CV RMSE. It beats the bias baseline on all 5 folds (by 0.0072 on average) and tuned item KNN on 4 of 5, so the small gain is consistent.
+- Over/underfitting: largest train/CV gap (0.19), because 100 factors fit the training ratings closely; regularization (reg=0.2) keeps validation RMSE the best of all candidates, while weaker reg overfits and stronger reg underfits.
+- Complexity and compute: the most complex candidate (biases + a 100-number vector per user and item, trained by SGD); fitting on all 7,500 ratings takes about 4 s, still negligible.
+- Interpretability: lowest of the candidates (latent factors have no fixed meaning; the biases are readable). Tuned item KNN is the more interpretable runner-up; we chose MF because the competition is scored on RMSE.
 
 ### 6. Predictions
 Prediction generation is implemented in `step6_predictions.ipynb`.
 
-The selected model, tuned item-based KNN, was retrained
+The selected model, tuned matrix factorization, was retrained
 on all 7,500 training ratings to generate predictions for
 the 2,500 test observations.
 
@@ -92,7 +101,7 @@ Submission validation results:
 | Unique IDs | 2,500 |
 | Missing values | 0 |
 | Original ID order | Preserved |
-| Minimum predicted rating | 2.2448 |
+| Minimum predicted rating | 2.4544 |
 | Maximum predicted rating | 5.0000 |
 
 Predictions are clipped to [1, 5] without rounding.
