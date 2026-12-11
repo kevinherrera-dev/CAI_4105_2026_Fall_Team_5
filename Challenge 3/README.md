@@ -1,13 +1,23 @@
 # Challenge 3: Recommender System (Item Rating Prediction)
 
-> **Work in progress.** Sections marked _TBD_ are filled in as each step is finished.
-> Every number here must match what the final notebook prints.
+> Every number here is printed by the final notebook, `challenge3.ipynb`.
 
 Predict the rating (1-5) a user would give an item, using 7,500 past ratings from 200 users on 200 items.
 Final predictions are scored with RMSE (lower is better).
 
 ## How to run
-_TBD_ (final notebook name, environment setup from `requirements.txt`, expected run time).
+The final notebook is **`challenge3.ipynb`**: the complete workflow, from loading the data to writing `predictions.csv`.
+
+```bash
+cd "Challenge 3"
+pip install -r requirements.txt        # pinned versions (Python 3.10+)
+jupyter notebook challenge3.ipynb      # then Kernel → Restart & Run All
+```
+
+- Run time: about 6 minutes on a laptop, almost all of it the matrix factorization tuning grid (Step 4).
+- Reproducible: everything uses `random_state=42`, so every run prints the same numbers and writes the same `predictions.csv`.
+- The notebook imports `helpers.py` (data loading, 5-fold CV, RMSE, leakage check, mean baseline), `knn.py` (KNN models and bias baseline) and `mf.py` (matrix factorization), and reads `data/challenge3_train.csv`. The test file is only used in Step 6.
+- The step notebooks (`step1_explore`, `step2_validation`, `step3_knn`, `step3_mf`, `step5_select`, `step6_predictions`) hold each step in more detail.
 
 ## Approach
 
@@ -86,7 +96,7 @@ Final model: **tuned matrix factorization** (100 factors, 60 epochs, lr=0.01, re
 - Interpretability: lowest of the candidates (latent factors have no fixed meaning; the biases are readable). Tuned item KNN is the more interpretable runner-up; we chose MF because the competition is scored on RMSE.
 
 ### 6. Predictions
-Prediction generation is implemented in `step6_predictions.ipynb`.
+Prediction generation is in Step 6 of `challenge3.ipynb` (also in `step6_predictions.ipynb`).
 
 The selected model, tuned matrix factorization, was retrained
 on all 7,500 training ratings to generate predictions for
