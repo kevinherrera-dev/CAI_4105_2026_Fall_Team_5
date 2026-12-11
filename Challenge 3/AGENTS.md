@@ -128,8 +128,8 @@ Mark items `[x]` when done and add `(name)`. Claim an item by putting your name 
 
 **Step 6: Predictions + submission**
 - [x] Refit the final model on all of `challenge3_train.csv`, predict test, save `predictions.csv` (2,500 rows, `ID,rating`, 1-5, not rounded) and check it (____)
-- [ ] Final notebook `challenge3.ipynb` runs top to bottom (Restart & Run All) and shows the whole workflow (____)
-- [ ] README.md finished with measured numbers; `requirements.txt` pinned (____)
+- [x] Final notebook `challenge3.ipynb` runs top to bottom (Restart & Run All) and shows the whole workflow (Daniel Ibarra): Steps 1-6 in one notebook, ~6 min, reproduces every README number and the same `predictions.csv`
+- [x] README.md finished with measured numbers; `requirements.txt` pinned (Daniel Ibarra): "How to run" section added; work-in-progress note removed
 - [ ] Everyone has their own commits
 - [ ] Everyone submits their own `Peer-review form.docx` in Canvas
 
@@ -142,6 +142,7 @@ Put your name on a row before you start.
 | Joaquin De La Barrera | Steps 3-4: Matrix Factorization + tuning | `step3_mf.ipynb` + `mf.py` | done |
 | Joaquin De La Barrera | Step 5: model selection | `step5_select.ipynb` | done (final model = tuned MF) |
 | jiayang li | Step 6: final notebook, predictions, README, requirements | `step6_predictions.ipynb`, `challenge3.ipynb` | predictions completed |
+| Daniel Ibarra | Step 6: final integrated notebook + README "How to run" | `challenge3.ipynb` | done |
 
 ## Results (validation RMSE, lower is better)
 | Model | Train RMSE | Validation RMSE (mean ± std) | Notes |
@@ -157,6 +158,7 @@ Put your name on a row before you start.
 
 ## Decisions log (newest at top)
 Format: `- YYYY-MM-DD (Name): decision and why`
+- 2026-12-10 (Daniel Ibarra): Final notebook `challenge3.ipynb` combines Steps 1-6 with the same code as the step notebooks (shared `helpers.py`, `knn.py`, `mf.py`), re-runs the full KNN and MF tuning grids so every README number comes from it, picks the final model with the Step 5 rule (tuned MF) and writes `predictions.csv` (same predictions as `step6_predictions.ipynb`). The test file is only loaded in Step 6 (the cold-start check stays in `step1_explore.ipynb`).
 - 2026-12-10 (Joaquin De La Barrera): Matrix factorization done (`mf.py`, `step3_mf.ipynb`): biased MF trained by SGD, NumPy only, `random_state=42`. Step 3 settings (20 factors, reg=0.05) overfit: CV 0.9003, worse than the bias baseline. Grid factors × reg: reg=0.2 best for every factor count; 100 factors best (CV 0.8910 ± 0.0209, train 0.6991). lr=0.01 with 60 epochs best; 120 epochs doesn't help. 200 factors (0.8903) and a 50/50 MF + item KNN blend (0.8903) not adopted (<0.001 gain). Step 5 re-run with MF: **final model = tuned MF** (beats bias baseline 5/5 folds, item KNN 4/5). Regenerated `predictions.csv` with MF in `step6_predictions.ipynb` (model swap only).
 - 2026-12-10 (Joaquin De La Barrera): Step 5 (`step5_select.ipynb`). Rule: lowest mean CV RMSE (our estimate of the competition score), checked fold by fold against the bias baseline; keep the bias baseline only if the winner loses on 3+ of 5 folds. Current pick: **tuned item KNN** (msd, k=40, baseline centering, shrinkage=25): CV 0.8939 ± 0.0193, train 0.7831, gap 0.1108. It beats the bias baseline by 0.0043 on average and on 3/5 folds (loses fold 3 by 0.0035), so the edge is small; tuned user KNN only ties the bias baseline. All candidates fit+predict in <0.2 s. Provisional until the tuned MF model is added to `CANDIDATES` and the notebook re-run.
 - 2026-12-09 (Kevin Herrera): KNN done (`knn.py`, `step3_knn.ipynb`). Centering is the biggest gain (item KNN 0.9601 → 0.9032 with baseline centering at k=20). Grid over cosine/pearson/msd × k=10-80: msd k=40 best for both kinds; k=10 and Pearson overfit (train/CV gap 0.21-0.38); curves flatten after k=40 because items only have 23-67 raters. Shrinkage helps item KNN a little (0.8967 → 0.8939). Caveat: the bias baseline alone gets 0.8982, so neighbors add only ~0.004 on top of user/item biases, which is smaller than the fold std (~0.02). Matrix factorization should be compared against 0.8982 as well as 0.8939.
@@ -178,4 +180,5 @@ Format: `- YYYY-MM-DD (Name): decision and why`
 - `knn.py`: `KNNRecommender` (user/item KNN) and `BiasBaseline` (Kevin)
 - `step3_knn.ipynb`: Steps 3-4 for KNN: required models, tuning, summary (Kevin)
 - `AGENTS.md`, `CLAUDE.md` (points AI tools to AGENTS.md), `AI_USE_LOG.md`, `README.md`
-- Final deliverables (to come): `challenge3.ipynb`, `predictions.csv`, `requirements.txt`, any helper `.py` the notebook imports
+- `challenge3.ipynb`: **final notebook**, Steps 1-6 end to end (Daniel)
+- Final deliverables: `challenge3.ipynb`, `README.md`, `predictions.csv`, `requirements.txt`, and the helper files it imports (`helpers.py`, `knn.py`, `mf.py`)
